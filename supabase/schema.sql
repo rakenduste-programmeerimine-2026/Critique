@@ -21,7 +21,7 @@ create table if not exists public.checkins (
   foreign key (habit_id, user_id) references public.habits (id, user_id) on delete cascade
 );
 
--- The app sets done_at in updateTask (app/actions.ts), not a trigger.
+-- The trigger tasks_rules (below) sets position and done_at.
 create table if not exists public.tasks (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users on delete cascade,
@@ -36,6 +36,31 @@ create table if not exists public.tasks (
 create index if not exists habits_user_id_idx on public.habits (user_id);
 create index if not exists checkins_user_day_idx on public.checkins (user_id, day);
 create index if not exists tasks_user_status_position_idx on public.tasks (user_id, status, position);
+
+-- Task rules: position at the end of the status, and done_at that follows the status. Same as migration 0003.
+create or replace function public.tasks_rules() returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if tg_op = 'INSERT' then
+    select coalesce(max(t.position) + 1, 0) into new.position
+    from public.tasks t
+    where t.user_id = new.user_id and t.status = new.status;
+  end if;
+
+  if tg_op = 'INSERT' or new.status is distinct from old.status then
+    new.done_at := case when new.status = 'done' then now() end;
+  else
+    new.done_at := old.done_at;
+  end if;
+  return new;
+end;
+$$;
+
+create or replace trigger tasks_rules
+  before insert or update on public.tasks
+  for each row execute function public.tasks_rules();
 
 alter table public.habits enable row level security;
 alter table public.checkins enable row level security;
