@@ -7,6 +7,13 @@ import { STATUSES, type Task, type TaskStatus } from "@/lib/types";
 import { selectClass } from "@/components/add-forms";
 import { cn } from "@/lib/utils";
 
+// Each status gets its own accent: grey to do, amber in progress, teal done.
+const ACCENT: Record<TaskStatus, string> = {
+  todo: "bg-muted-foreground",
+  in_progress: "bg-amber-400",
+  done: "bg-primary shadow-glow",
+};
+
 type Move = { id: string; status?: TaskStatus; position?: number; deleted?: boolean };
 
 export function TaskView({ tasks, view }: { tasks: Task[]; view: "list" | "board" }) {
@@ -49,14 +56,15 @@ export function TaskView({ tasks, view }: { tasks: Task[]; view: "list" | "board
               onDragLeave={board ? () => setDropTarget(null) : undefined}
               onDrop={board ? (e) => { setDropTarget(null); setStatus(e.dataTransfer.getData("text/plain"), value); } : undefined}
               className={cn(
-                board && "min-h-40 rounded-xl border bg-card p-3 transition-colors",
+                "rounded-2xl border bg-card/60 p-4 transition-colors", board && "min-h-48",
                 dropTarget === value && "border-primary bg-primary/5",
               )}
             >
-              <h2 id={`col-${value}`} className="mb-2 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-                {label} <span className="rounded-full bg-muted px-2 text-xs tabular-nums">{column.length}</span>
+              <h2 id={`col-${value}`} className="mb-3 flex items-center gap-2 text-sm font-semibold">
+                <span aria-hidden className={cn("size-2 rounded-full", ACCENT[value])} />
+                {label} <span className="ml-auto rounded-full bg-muted px-2 text-xs font-normal tabular-nums text-muted-foreground">{column.length}</span>
               </h2>
-              {!column.length && <p className="text-sm text-muted-foreground/60">{board ? "Drop a card here." : "Nothing here."}</p>}
+              {!column.length && <p className="rounded-lg border border-dashed py-6 text-center text-sm text-muted-foreground/70">{board ? "Drop a card here." : "Nothing here."}</p>}
               <ul className="space-y-2">
                 {column.map((t) => (
                   <li
@@ -64,7 +72,7 @@ export function TaskView({ tasks, view }: { tasks: Task[]; view: "list" | "board
                     draggable={board}
                     onDragStart={(e) => e.dataTransfer.setData("text/plain", t.id)}
                     className={cn(
-                      "flex items-center gap-2 rounded-lg border bg-background p-2 pl-3",
+                      "group flex items-center gap-2 rounded-xl border bg-background/80 p-2 pl-3 shadow-sm transition hover:border-primary/40",
                       board && "cursor-grab active:cursor-grabbing",
                     )}
                   >
@@ -86,7 +94,7 @@ export function TaskView({ tasks, view }: { tasks: Task[]; view: "list" | "board
                       type="button"
                       onClick={() => remove(t.id)}
                       aria-label={`Delete ${t.title}`}
-                      className="rounded p-1 text-muted-foreground hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="rounded p-1 text-muted-foreground [@media(hover:hover)]:opacity-0 transition-opacity hover:text-destructive group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <Trash2 className="size-4" />
                     </button>

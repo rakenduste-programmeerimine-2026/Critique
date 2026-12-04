@@ -32,24 +32,24 @@
   }
   .dark {
     color-scheme: dark;
-    --background: 0 0% 3.9%;
+    --background: 222 22% 6%;
     --foreground: 0 0% 98%;
-    --card: 0 0% 3.9%;
+    --card: 222 18% 9%;
     --card-foreground: 0 0% 98%;
-    --popover: 0 0% 3.9%;
+    --popover: 222 18% 9%;
     --popover-foreground: 0 0% 98%;
     --primary: 172 80% 45%;
     --primary-foreground: 0 0% 4%;
-    --secondary: 0 0% 14.9%;
+    --secondary: 222 14% 15%;
     --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.9%;
-    --accent: 0 0% 14.9%;
+    --muted: 222 14% 15%;
+    --muted-foreground: 220 10% 62%;
+    --accent: 222 14% 15%;
     --accent-foreground: 0 0% 98%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
+    --border: 222 14% 16%;
+    --input: 222 14% 18%;
     --ring: 172 80% 45%;
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
@@ -65,5 +65,8 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* soft teal light from the top of the page */
+    background-image: radial-gradient(ellipse 80% 40% at 50% -10%, hsl(var(--primary) / 0.12), transparent);
+    background-attachment: fixed;
   }
 }
