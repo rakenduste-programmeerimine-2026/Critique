@@ -23,16 +23,19 @@ async function TasksView({ searchParams }: { searchParams: Promise<{ view?: stri
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold">Tasks</h1>
-        <nav aria-label="View" className="flex rounded-lg border p-0.5 text-sm">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Tasks</h1>
+          <p className="text-sm text-muted-foreground">Every done task gives you 5 XP.</p>
+        </div>
+        <nav aria-label="View" className="flex rounded-xl border bg-card/60 p-1 text-sm">
           {(["list", "board"] as const).map((v) => (
             <Link
               key={v}
               href={`?view=${v}`}
               aria-current={view === v ? "page" : undefined}
               className={cn(
-                "rounded-md px-3 py-1 capitalize text-muted-foreground",
-                view === v && "bg-primary text-primary-foreground",
+                "rounded-lg px-3 py-1 capitalize text-muted-foreground transition-colors hover:text-foreground",
+                view === v && "bg-primary text-primary-foreground hover:text-primary-foreground",
               )}
             >
               {v}

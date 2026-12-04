@@ -42,8 +42,11 @@ async function HabitsView({ searchParams }: { searchParams: Promise<{ m?: string
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold">Habits</h1>
-        <nav aria-label="Month" className="flex items-center gap-1">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Habits</h1>
+          <p className="text-sm text-muted-foreground">Tap a dot to mark the day. Keep the streak alive.</p>
+        </div>
+        <nav aria-label="Month" className="flex items-center gap-1 rounded-xl border bg-card/60 p-1">
           <Button asChild variant="ghost" size="icon">
             <Link href={`?m=${shiftMonth(month, -1)}`} aria-label="Previous month"><ChevronLeft /></Link>
           </Button>

@@ -14,10 +14,13 @@ export default function ProtectedLayout({
 }) {
   return (
     <main className="min-h-screen flex flex-col items-center">
-      <nav className="w-full flex justify-center border-b border-b-foreground/10 h-16">
-        <div className="w-full max-w-6xl flex justify-between items-center gap-4 p-3 px-5 text-sm">
-          <div className="flex gap-5 items-center">
-            <Link href="/protected" className="font-bold text-primary">Critique</Link>
+      <nav className="sticky top-0 z-20 w-full flex justify-center border-b bg-background/70 backdrop-blur-md">
+        <div className="w-full max-w-6xl flex justify-between items-center gap-4 h-16 px-5 text-sm">
+          <div className="flex gap-1 items-center">
+            <Link href="/protected" className="mr-4 flex items-center gap-2 text-base font-bold tracking-tight">
+              <span aria-hidden className="size-2.5 rounded-full bg-primary shadow-glow" />
+              Critique
+            </Link>
             <NavLink href="/protected">Habits</NavLink>
             <NavLink href="/protected/tasks">Tasks</NavLink>
           </div>
@@ -36,10 +39,11 @@ export default function ProtectedLayout({
           </div>
         </div>
       </nav>
-      <div className="flex-1 w-full max-w-6xl p-5">
+      <div className="flex-1 w-full max-w-6xl px-5 py-8">
         {!hasEnvVars && (
-          <p className="mb-5 rounded-lg border border-primary/40 bg-primary/5 px-3 py-2 text-sm">
-            Demo mode: sample data, nothing is saved. Add the Supabase env vars to use your own data.
+          <p className="mb-6 rounded-xl border border-primary/30 bg-primary/5 px-4 py-2.5 text-sm text-muted-foreground">
+            <span className="font-medium text-foreground">Demo mode:</span> sample data, nothing is saved. Add the
+            Supabase env vars to use your own data.
           </p>
         )}
         <Suspense fallback={<p className="text-muted-foreground">Loading…</p>}>{children}</Suspense>

@@ -40,7 +40,7 @@ export async function LevelBadge() {
         aria-valuemax={100}
         className="hidden h-2 w-24 overflow-hidden rounded-full bg-muted sm:block"
       >
-        <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
+        <div className="h-full rounded-full bg-gradient-to-r from-primary/60 to-primary" style={{ width: `${pct}%` }} />
       </div>
       <span className="tabular-nums text-muted-foreground">{xp} XP</span>
     </div>

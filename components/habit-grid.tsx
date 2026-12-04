@@ -16,6 +16,7 @@ type Props = {
 
 const same = (a: Checkin, b: Checkin) => a.habit_id === b.habit_id && a.day === b.day;
 const fmt = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", timeZone: "UTC" });
+const weekday = new Intl.DateTimeFormat("en", { weekday: "narrow", timeZone: "UTC" });
 
 export function HabitGrid({ habits, checkins, month, today }: Props) {
   const [optimistic, toggle] = useOptimistic(checkins, (state, c: Checkin) =>
@@ -42,24 +43,32 @@ export function HabitGrid({ habits, checkins, month, today }: Props) {
   }
 
   if (!habits.length)
-    return <p className="text-muted-foreground">No habits yet. Add your first one above.</p>;
+    return (
+      <div className="rounded-2xl border border-dashed p-10 text-center text-muted-foreground">
+        <p className="text-2xl" aria-hidden>🌱</p>
+        <p className="mt-2">No habits yet. Add your first one above.</p>
+      </div>
+    );
 
   return (
     <div className="space-y-2">
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      <div className="overflow-x-auto rounded-xl border bg-card">
+      <div className="overflow-x-auto rounded-2xl border bg-card/80 shadow-sm">
         <table className="w-full border-collapse text-sm">
           <thead>
             <tr className="text-xs text-muted-foreground">
-              <th scope="col" className="sticky left-0 bg-card p-3 text-left font-medium">Habit</th>
+              <th scope="col" className="sticky left-0 z-10 bg-card px-4 py-3 text-left font-medium">Habit</th>
               {days.map((d) => (
                 <th
                   key={d}
                   scope="col"
                   aria-current={d === today ? "date" : undefined}
-                  className={cn("w-6 px-0.5 py-3 text-center font-normal tabular-nums", d === today && "text-primary font-bold")}
+                  className="w-6 px-0.5 py-2 text-center font-normal tabular-nums"
                 >
-                  {Number(d.slice(8))}
+                  <span className="block text-[10px] opacity-60">{weekday.format(new Date(d))}</span>
+                  <span className={cn("mx-auto flex size-5 items-center justify-center rounded-full", d === today && "bg-primary font-bold text-primary-foreground")}>
+                    {Number(d.slice(8))}
+                  </span>
                 </th>
               ))}
               <th scope="col" className="px-2 font-medium" title="Completion this month">%</th>
@@ -72,10 +81,11 @@ export function HabitGrid({ habits, checkins, month, today }: Props) {
             {habits.map((h) => {
               const done = optimistic.filter((c) => c.habit_id === h.id).map((c) => c.day);
               const doneSet = new Set(done);
+              const streak = currentStreak(done, today);
               const label = `${h.emoji ? h.emoji + " " : ""}${h.name}`;
               return (
-                <tr key={h.id} className="border-t">
-                  <th scope="row" className="sticky left-0 bg-card p-3 text-left font-medium whitespace-nowrap max-w-48 truncate">
+                <tr key={h.id} className="group border-t transition-colors hover:bg-muted/30">
+                  <th scope="row" className="sticky left-0 z-10 bg-card px-4 py-3 text-left font-medium whitespace-nowrap max-w-48 truncate">
                     {label}
                   </th>
                   {days.map((d) => {
@@ -89,22 +99,24 @@ export function HabitGrid({ habits, checkins, month, today }: Props) {
                           aria-label={`${h.name}, ${fmt.format(new Date(d))}`}
                           onClick={() => onToggle({ habit_id: h.id, day: d })}
                           className={cn(
-                            "size-4 rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-30",
+                            "size-4 rounded-full transition hover:scale-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-30",
                             on ? "bg-primary shadow-glow" : "bg-muted hover:bg-muted-foreground/40",
                           )}
                         />
                       </td>
                     );
                   })}
-                  <td className="px-2 text-center tabular-nums">{completion(done, month, today)}%</td>
-                  <td className="px-2 text-center tabular-nums">{currentStreak(done, today)}</td>
-                  <td className="px-2 text-center tabular-nums">{habitXp(done)}</td>
+                  <td className="px-2 text-center tabular-nums text-muted-foreground">{completion(done, month, today)}%</td>
+                  <td className={cn("px-2 text-center font-medium tabular-nums", streak > 0 ? "text-orange-400" : "text-muted-foreground")}>
+                    {streak}
+                  </td>
+                  <td className="px-2 text-center font-medium tabular-nums text-amber-300">{habitXp(done)}</td>
                   <td className="px-2">
                     <button
                       type="button"
                       onClick={() => onArchive(h.id, h.name)}
                       aria-label={`Archive ${h.name}`}
-                      className="rounded p-1 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="rounded p-1 text-muted-foreground [@media(hover:hover)]:opacity-0 transition-opacity hover:text-foreground group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <Archive className="size-4" />
                     </button>

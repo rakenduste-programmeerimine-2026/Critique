@@ -16,7 +16,7 @@ export function AddHabitForm() {
     undefined,
   );
   return (
-    <form action={action} className="flex flex-wrap items-end gap-2">
+    <form action={action} className="flex flex-wrap items-end gap-3 rounded-2xl border bg-card/60 p-4">
       <div className="grid gap-1">
         <Label htmlFor="habit-emoji">Emoji</Label>
         <Input id="habit-emoji" name="emoji" placeholder="💧" className="w-16 text-center" maxLength={16} />
@@ -37,7 +37,7 @@ export function AddTaskForm() {
     undefined,
   );
   return (
-    <form action={action} className="flex flex-wrap items-end gap-2">
+    <form action={action} className="flex flex-wrap items-end gap-3 rounded-2xl border bg-card/60 p-4">
       <div className="grid gap-1 flex-1 min-w-48">
         <Label htmlFor="task-title">New task</Label>
         <Input id="task-title" name="title" placeholder="Write the report" required maxLength={200} />
