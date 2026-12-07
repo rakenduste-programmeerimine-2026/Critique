@@ -149,8 +149,12 @@ as $$
       + 5 * (select count(*) from public.tasks t where t.status = 'done')
     )::bigint as total
   ),
+  -- start_xp and next_xp: the XP where this level starts and where the next level starts.
   lvl as (
-    select x.total, floor(sqrt(x.total / 100.0))::int + 1 as level from xp x
+    select v.total, v.level,
+           100 * (v.level - 1) * (v.level - 1) as start_xp,
+           100 * v.level * v.level as next_xp
+    from (select x.total, floor(sqrt(x.total / 100.0))::int + 1 as level from xp x) v
   ),
   -- The run that holds today, or yesterday if today is not done. Days after today do not count.
   streaks as (
@@ -168,8 +172,7 @@ as $$
   select jsonb_build_object(
     'xp', l.total,
     'level', l.level,
-    'progress', (l.total - 100 * (l.level - 1) * (l.level - 1))::float8
-                / (100 * l.level * l.level - 100 * (l.level - 1) * (l.level - 1)),
+    'progress', (l.total - l.start_xp)::float8 / (l.next_xp - l.start_xp),
     'habits', coalesce((
       select jsonb_agg(jsonb_build_object(
                'id', h.id,
