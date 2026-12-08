@@ -1,5 +1,6 @@
 import XCTest
 @testable import CritiqueKit
+import Supabase
 
 final class SummaryDecodingTests: XCTestCase {
     func testDecodesTodaySummaryJSON() throws {
@@ -66,5 +67,47 @@ final class DayStringTests: XCTestCase {
         XCTAssertEqual(Critique.dayString(instant, timeZone: try XCTUnwrap(TimeZone(identifier: "UTC"))), "2026-11-29")
         XCTAssertEqual(Critique.dayString(instant, timeZone: try XCTUnwrap(TimeZone(identifier: "Europe/Tallinn"))), "2026-11-29")
         XCTAssertEqual(Critique.dayString(instant, timeZone: try XCTUnwrap(TimeZone(identifier: "Pacific/Kiritimati"))), "2026-11-30")
+    }
+}
+
+final class ErrorMappingTests: XCTestCase {
+    private func authAPIError(_ code: String, _ message: String) -> AuthError {
+        let response = HTTPURLResponse(url: URL(string: "https://x.supabase.co")!, statusCode: 400, httpVersion: nil, headerFields: nil)!
+        return .api(message: message, errorCode: ErrorCode(code), underlyingData: Data(), underlyingResponse: response)
+    }
+
+    func testNoNetwork() {
+        XCTAssertEqual(CritiqueError.from(URLError(.notConnectedToInternet)), .noNetwork)
+        XCTAssertEqual(CritiqueError.from(URLError(.timedOut)).errorDescription, "No network.")
+    }
+
+    func testSignedOut() {
+        XCTAssertEqual(CritiqueError.from(AuthError.sessionMissing), .signedOut)
+        XCTAssertEqual(CritiqueError.from(authAPIError("refresh_token_not_found", "Invalid Refresh Token")), .signedOut)
+        XCTAssertEqual(CritiqueError.from(PostgrestError(code: "42501", message: "permission denied")), .signedOut)
+        XCTAssertEqual(CritiqueError.signedOut.errorDescription, "You are signed out.")
+    }
+
+    func testWrongPasswordKeepsTheSupabaseMessage() {
+        let error = CritiqueError.from(authAPIError("invalid_credentials", "Invalid login credentials"))
+        XCTAssertEqual(error.errorDescription, "Invalid login credentials")
+    }
+
+    func testEmailNotConfirmed() {
+        let error = CritiqueError.from(authAPIError("email_not_confirmed", "Email not confirmed"))
+        XCTAssertEqual(error.errorDescription, "Confirm your email first. Open the link in the email from Critique.")
+    }
+
+    func testDatabaseMessage() {
+        let error = CritiqueError.from(PostgrestError(code: "P0001", message: "You can't check in a future day."))
+        XCTAssertEqual(error, .server("You can't check in a future day."))
+    }
+
+    func testRefreshRace() {
+        XCTAssertTrue(Critique.isRefreshRace(authAPIError("refresh_token_already_used", "Already used")))
+        XCTAssertTrue(Critique.isRefreshRace(AuthError.refreshDiscarded))
+        XCTAssertTrue(Critique.isRefreshRace(AuthError.sessionMissing))
+        XCTAssertFalse(Critique.isRefreshRace(authAPIError("invalid_credentials", "Invalid login credentials")))
+        XCTAssertFalse(Critique.isRefreshRace(URLError(.notConnectedToInternet)))
     }
 }
