@@ -89,6 +89,27 @@ You can run Supabase on your computer instead of a hosted project. You need Dock
 
 Row Level Security is on for all tables. A user can read and change only their own rows.
 
+## Run the Mac app
+
+The menu-bar app and the desktop widget are in `mac/`. They need macOS 14 or later.
+
+1. Install Xcode 16 or later. Open it one time and sign in with your Apple ID in Xcode → Settings → Accounts. A free personal team is enough.
+2. Copy the config file, then fill in your values:
+
+   ```bash
+   cp mac/Config.example.xcconfig mac/Config.xcconfig
+   ```
+
+   - `DEVELOPMENT_TEAM`: your team ID (Xcode → Settings → Accounts → the team).
+   - `BUNDLE_ID_PREFIX`: a reverse domain that is yours, for example `ee.yourname`. Two developers must not use the same prefix.
+   - `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`: the same values as in `.env.local`. Write `https:/$()/` instead of `https://`, because `//` starts a comment in an xcconfig file.
+
+   `mac/Config.xcconfig` is not in Git. If it is missing, the build fails with `could not find included file 'Config.xcconfig'`.
+3. Open `mac/Critique.xcodeproj`, select the scheme `Critique`, and run (⌘R). The app shows in the menu bar, not in the Dock.
+4. To see the widget, right-click the desktop → Edit Widgets, and add Critique.
+
+Do not select the team in the Signing & Capabilities editor. Xcode then writes your team ID into the project file. The team comes from `mac/Config.xcconfig`.
+
 ## Scripts
 
 | Command | What it does |
@@ -113,6 +134,7 @@ lib/
   supabase/          Supabase clients for the server, the browser and the proxy
   stats.ts           Streak, completion, XP and level logic (planned)
 supabase/migrations/ SQL migrations
+mac/                 Xcode project: menu-bar app (Critique), widget (CritiqueWidget), shared package (CritiqueKit)
 docs/PLAN.md         Work plan for each role
 proxy.ts             Refreshes the Supabase session on each request
 ```

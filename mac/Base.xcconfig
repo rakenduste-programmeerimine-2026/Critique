@@ -1,0 +1,8 @@
+// Settings for all targets. The values for each developer come from Config.xcconfig.
+// Config.xcconfig is not in Git: copy Config.example.xcconfig to Config.xcconfig first.
+#include "Config.xcconfig"
+
+PRODUCT_BUNDLE_IDENTIFIER_BASE = $(BUNDLE_ID_PREFIX).critique
+// The App Group and the Keychain group use build settings, so each developer gets their own.
+APP_GROUP_ID = group.$(DEVELOPMENT_TEAM).critique
+KEYCHAIN_GROUP = $(PRODUCT_BUNDLE_IDENTIFIER_BASE).shared
