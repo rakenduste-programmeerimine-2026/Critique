@@ -31,12 +31,31 @@ public enum CritiqueError: LocalizedError, Equatable {
             return error
         case let error as URLError where noNetworkCodes.contains(error.code):
             return .noNetwork
-        case AuthError.sessionMissing:
-            return .signedOut
+        case let error as AuthError:
+            return from(error)
         case let error as PostgrestError:
             return signedOutCodes.contains(error.code ?? "") ? .signedOut : .server(error.message)
         default:
             return .server(error.localizedDescription)
+        }
+    }
+
+    // Auth error codes that mean the session is gone: the refresh failed or the session was revoked.
+    private static let signedOutAuthCodes: Set<ErrorCode> = [
+        .sessionNotFound, .sessionExpired, .refreshTokenNotFound, .refreshTokenAlreadyUsed,
+    ]
+
+    private static func from(_ error: AuthError) -> CritiqueError {
+        switch error {
+        case .sessionMissing, .refreshDiscarded:
+            return .signedOut
+        case _ where error.errorCode == .emailNotConfirmed:
+            return .server("Confirm your email first. Open the link in the email from Critique.")
+        case _ where signedOutAuthCodes.contains(error.errorCode):
+            return .signedOut
+        default:
+            // For example "Invalid login credentials" for a wrong password.
+            return .server(error.message)
         }
     }
 }
