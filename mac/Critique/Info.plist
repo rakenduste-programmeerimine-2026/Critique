@@ -6,5 +6,7 @@
 	<string>$(SUPABASE_URL)</string>
 	<key>SUPABASE_PUBLISHABLE_KEY</key>
 	<string>$(SUPABASE_PUBLISHABLE_KEY)</string>
+	<key>KEYCHAIN_ACCESS_GROUP</key>
+	<string>$(AppIdentifierPrefix)$(KEYCHAIN_GROUP)</string>
 </dict>
 </plist>
