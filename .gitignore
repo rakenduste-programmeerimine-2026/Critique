@@ -49,3 +49,4 @@ mac/build/
 xcuserdata/
 mac/CritiqueKit/.build/
 mac/CritiqueKit/.swiftpm/
+mac/CritiqueKit/Package.resolved
