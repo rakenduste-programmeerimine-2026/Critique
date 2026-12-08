@@ -1,0 +1,12 @@
+// Copy this file to mac/Config.xcconfig and fill in your values. Config.xcconfig is not in Git.
+
+// Your team ID: Xcode > Settings > Accounts > your Apple ID > the team > Team ID (10 characters).
+DEVELOPMENT_TEAM = ABCDE12345
+
+// A reverse domain that is yours, so the bundle IDs of two developers do not collide.
+BUNDLE_ID_PREFIX = com.example.yourname
+
+// From the Supabase dashboard: Project Settings > API. In xcconfig files "//" starts a comment,
+// so write "https:/$()/" instead of "https://".
+SUPABASE_URL = https:/$()/your-project.supabase.co
+SUPABASE_PUBLISHABLE_KEY = sb_publishable_your_key

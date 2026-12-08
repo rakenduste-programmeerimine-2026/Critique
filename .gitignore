@@ -42,3 +42,10 @@ yarn-error.log*
 next-env.d.ts
 
 .claude
+
+# mac app (Xcode)
+mac/Config.xcconfig
+mac/build/
+xcuserdata/
+mac/CritiqueKit/.build/
+mac/CritiqueKit/.swiftpm/
