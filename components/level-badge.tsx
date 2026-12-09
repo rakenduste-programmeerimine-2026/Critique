@@ -4,27 +4,31 @@ import { demoCheckins, demoDoneCount } from "@/lib/demo";
 import { hasEnvVars } from "@/lib/utils";
 import { connection } from "next/server";
 
-async function load() {
+type Level = { xp: number; level: number; progress: number };
+
+// Demo mode calculates with lib/stats.ts. With a database, the RPC today_summary has the same rules,
+// so the web app and the Mac app show the same level.
+async function load(): Promise<Level | null> {
   if (!hasEnvVars) {
     await connection(); // demo data depends on today's date, so render per request
     const today = new Date().toISOString().slice(0, 10);
-    return { checkins: demoCheckins(today), count: demoDoneCount };
+    const byHabit = Map.groupBy(demoCheckins(today), (c) => c.habit_id);
+    const xp = [...byHabit.values()].reduce(
+      (sum, cs) => sum + habitXp(cs.map((c) => c.day)),
+      taskXp(demoDoneCount),
+    );
+    return { xp, ...level(xp) };
   }
   const supabase = await createClient();
-  const [{ data: checkins }, { count }] = await Promise.all([
-    supabase.from("checkins").select("habit_id, day"),
-    supabase.from("tasks").select("id", { count: "exact", head: true }).eq("status", "done"),
-  ]);
-  return { checkins, count };
+  // XP and level do not depend on the time zone, so the default (UTC) is fine here.
+  const { data, error } = await supabase.rpc("today_summary");
+  return error ? null : (data as Level);
 }
 
 export async function LevelBadge() {
-  const { checkins, count } = await load();
-
-  const byHabit = new Map<string, string[]>();
-  for (const c of checkins ?? []) byHabit.set(c.habit_id, [...(byHabit.get(c.habit_id) ?? []), c.day]);
-  const xp = [...byHabit.values()].reduce((sum, days) => sum + habitXp(days), taskXp(count ?? 0));
-  const { level: lvl, progress } = level(xp);
+  const data = await load();
+  if (!data) return null;
+  const { xp, level: lvl, progress } = data;
   const pct = Math.round(progress * 100);
 
   return (
