@@ -3,8 +3,7 @@ import SwiftUI
 import WidgetKit
 
 // Desktop widget (issue #31): level, open tasks and today's habits in three sizes.
-// The checkboxes and habit dots only show state for now. Issue #28 adds the App Intents
-// (CompleteTaskIntent, ToggleCheckinIntent); then wrap them in Button(intent:).
+// A task checkbox runs CompleteTaskIntent and a habit dot runs ToggleCheckinIntent (mac/Shared/Intents.swift).
 
 struct Entry: TimelineEntry {
     let date: Date
@@ -174,7 +173,11 @@ private struct TaskList: View {
         VStack(alignment: .leading, spacing: 4) {
             ForEach(tasks.prefix(max)) { task in
                 HStack(spacing: 6) {
-                    Image(systemName: "circle").foregroundStyle(task.status == "in_progress" ? .orange : .secondary)
+                    Button(intent: CompleteTaskIntent(taskId: task.id.uuidString)) {
+                        Image(systemName: "circle").foregroundStyle(task.status == "in_progress" ? .orange : .secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Complete \(task.title)")
                     Text(task.title).lineLimit(1)
                 }
                 .font(.callout)
@@ -190,11 +193,15 @@ private struct HabitDot: View {
     let habit: HabitToday
 
     var body: some View {
-        Circle()
-            .fill(habit.doneToday ? Color.critiqueTeal : Color.white.opacity(0.15))
-            .frame(width: 12, height: 12)
-            .shadow(color: habit.doneToday ? .critiqueTeal : .clear, radius: 4)
-            .accessibilityLabel("\(habit.name), \(habit.doneToday ? "done" : "not done") today")
+        Button(intent: ToggleCheckinIntent(habitId: habit.id.uuidString)) {
+            Circle()
+                .fill(habit.doneToday ? Color.critiqueTeal : Color.white.opacity(0.15))
+                .frame(width: 12, height: 12)
+                .shadow(color: habit.doneToday ? .critiqueTeal : .clear, radius: 4)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(habit.name), \(habit.doneToday ? "done" : "not done") today")
+        .accessibilityHint("Toggles today's check-in")
     }
 }
 

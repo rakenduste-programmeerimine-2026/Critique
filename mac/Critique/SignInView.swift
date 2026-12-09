@@ -79,12 +79,7 @@ struct SignInView: View {
         }
     }
 
-    /// WEB_URL from mac/Config.xcconfig, so it can point to localhost or the deployed app.
-    private static let signUpURL: URL? = {
-        guard let web = Bundle.main.object(forInfoDictionaryKey: "WEB_URL") as? String,
-              let url = URL(string: web), url.host != nil else { return nil }
-        return url.appending(path: "auth/sign-up")
-    }()
+    private static let signUpURL = URL.critiqueWeb?.appending(path: "auth/sign-up")
 }
 
 extension Color {
