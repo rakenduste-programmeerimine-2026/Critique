@@ -1,6 +1,6 @@
 "use client";
 
-import { useOptimistic, useState, useTransition } from "react";
+import { useOptimistic, useState, useSyncExternalStore, useTransition } from "react";
 import { Archive } from "lucide-react";
 import { archiveHabit, toggleCheckin } from "@/app/actions";
 import { completion, currentStreak, daysInMonth, habitXp } from "@/lib/stats";
@@ -17,8 +17,15 @@ type Props = {
 const same = (a: Checkin, b: Checkin) => a.habit_id === b.habit_id && a.day === b.day;
 const fmt = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", timeZone: "UTC" });
 const weekday = new Intl.DateTimeFormat("en", { weekday: "narrow", timeZone: "UTC" });
+// Edge case: a browser with no time zone sends UTC.
+const timeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+// "YYYY-MM-DD" in the time zone of the browser, the same day the RPC toggle_checkin uses.
+const localToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: timeZone() }).format(new Date());
+const noSubscribe = () => () => {};
 
-export function HabitGrid({ habits, checkins, month, today }: Props) {
+export function HabitGrid({ habits, checkins, month, today: serverToday }: Props) {
+  // The server renders with its UTC day. After hydration the grid uses the day of the browser.
+  const today = useSyncExternalStore(noSubscribe, localToday, () => serverToday);
   const [optimistic, toggle] = useOptimistic(checkins, (state, c: Checkin) =>
     state.some((x) => same(x, c)) ? state.filter((x) => !same(x, c)) : [...state, c],
   );
@@ -33,7 +40,7 @@ export function HabitGrid({ habits, checkins, month, today }: Props) {
   function onToggle(c: Checkin) {
     startTransition(async () => {
       toggle(c);
-      setError((await toggleCheckin(c.habit_id, c.day))?.error ?? "");
+      setError((await toggleCheckin(c.habit_id, c.day, timeZone()))?.error ?? "");
     });
   }
 

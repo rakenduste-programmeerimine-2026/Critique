@@ -62,9 +62,9 @@ export type Task = { id: string; title: string; notes: string | null; status: Ta
 |---|---|---|
 | `addHabit` | `FormData` with `name`, `emoji` | Inserts a habit. |
 | `archiveHabit` | `id: string` | Sets `archived_at = now()`. |
-| `toggleCheckin` | `habitId: string, day: string` | Inserts the check-in, or deletes it if it exists. Rejects a day in the future. |
-| `addTask` | `FormData` with `title`, `status` | Inserts a task at the end of its status. |
-| `updateTask` | `id: string, patch: { title?: string; status?: TaskStatus; position?: number }` | Updates the task. Sets `done_at` when the status changes to `done`. Clears `done_at` when the status changes from `done`. |
+| `toggleCheckin` | `habitId: string, day: string, timeZone: string` | Calls the RPC `toggle_checkin`: inserts the check-in, or deletes it if it exists. Rejects a day after today in `timeZone`. |
+| `addTask` | `FormData` with `title`, `status` | Inserts a task. The trigger `tasks_rules` puts it at the end of its status. |
+| `updateTask` | `id: string, patch: { title?: string; status?: TaskStatus; position?: number }` | Updates the task. The trigger `tasks_rules` sets `done_at` when the status changes to `done` and clears it when the status changes from `done`. |
 | `deleteTask` | `id: string` | Deletes the task. |
 
 Each action checks its input, returns `{ error: string }` on failure, and calls `revalidatePath`.

@@ -31,7 +31,7 @@ export default function HabitsPage({ searchParams }: { searchParams: Promise<{ m
 
 async function HabitsView({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
   const { m } = await searchParams;
-  const today = new Date().toISOString().slice(0, 10); // UTC, same as toggleCheckin
+  const today = new Date().toISOString().slice(0, 10); // UTC on the server; the grid switches to the browser day
   const thisMonth = today.slice(0, 7);
   const month = m && /^\d{4}-(0[1-9]|1[0-2])$/.test(m) && m <= thisMonth ? m : thisMonth;
 
