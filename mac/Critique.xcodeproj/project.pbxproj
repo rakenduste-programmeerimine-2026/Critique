@@ -48,7 +48,6 @@
 		0A0000000000000000000006 /* Exceptions for "Critique" folder in "Critique" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				Critique.entitlements,
 				Info.plist,
 			);
 			target = 0A0000000000000000000020 /* Critique */;
@@ -56,7 +55,6 @@
 		0A0000000000000000000007 /* Exceptions for "CritiqueWidget" folder in "CritiqueWidget" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				CritiqueWidget.entitlements,
 				Info.plist,
 			);
 			target = 0A0000000000000000000021 /* CritiqueWidget */;

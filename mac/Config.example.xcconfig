@@ -10,3 +10,6 @@ BUNDLE_ID_PREFIX = com.example.yourname
 // so write "https:/$()/" instead of "https://".
 SUPABASE_URL = https:/$()/your-project.supabase.co
 SUPABASE_PUBLISHABLE_KEY = sb_publishable_your_key
+
+// The web app, for the "Create an account" link in the Mac app. Write "http:/$()/" for "http://".
+WEB_URL = http:/$()/localhost:3000
