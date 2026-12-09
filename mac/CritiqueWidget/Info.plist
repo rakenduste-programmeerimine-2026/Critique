@@ -8,6 +8,8 @@
 	<string>$(SUPABASE_PUBLISHABLE_KEY)</string>
 	<key>KEYCHAIN_ACCESS_GROUP</key>
 	<string>$(AppIdentifierPrefix)$(KEYCHAIN_GROUP)</string>
+	<key>APP_GROUP_ID</key>
+	<string>$(APP_GROUP_ID)</string>
 	<key>NSExtension</key>
 	<dict>
 		<key>NSExtensionPointIdentifier</key>
