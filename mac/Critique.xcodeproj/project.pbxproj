@@ -78,6 +78,11 @@
 			path = CritiqueWidget;
 			sourceTree = "<group>";
 		};
+		0A0000000000000000000008 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -108,6 +113,7 @@
 				0A0000000000000000000014 /* CritiqueKit */,
 				0A0000000000000000000004 /* Critique */,
 				0A0000000000000000000005 /* CritiqueWidget */,
+				0A0000000000000000000008 /* Shared */,
 				0A0000000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -140,6 +146,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				0A0000000000000000000004 /* Critique */,
+				0A0000000000000000000008 /* Shared */,
 			);
 			name = Critique;
 			packageProductDependencies = (
@@ -163,6 +170,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				0A0000000000000000000005 /* CritiqueWidget */,
+				0A0000000000000000000008 /* Shared */,
 			);
 			name = CritiqueWidget;
 			packageProductDependencies = (
